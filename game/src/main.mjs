@@ -41,8 +41,11 @@ let clock = 0;
 function stageShot(name) {
   clock = 12.5;
   if (name === 'cover') {
-    Object.assign(state.flags, { gotChart: true, gotOil: true });
-    state.inv = ['chart', 'oil'];
+    Object.assign(state.flags, {
+      gotCrank: true, gotChart: true, gotOil: true, gotShell: true,
+      readBarometer: true, bellRung: true,
+    });
+    state.inv = ['crank', 'chart', 'oil', 'shell'];
     miraX = targetX = 655;
     facing = 1;
     state.dialogue = {
@@ -50,14 +53,15 @@ function stageShot(name) {
       text: 'Low tide, and the observatory is mine to read — if the dome lets me in. First: a way through that door.',
       choices: null,
     };
-    forcedLabels = ['toolbox', 'winch', 'tidePool'];
+    forcedLabels = ['barometer', 'gull', 'bellRope', 'winch', 'domeDoor'];
   } else if (name === 'map') {
     state.scene = 'map';
     Object.assign(state.flags, {
       gotCrank: true, gotChart: true, gotOil: true, crankOiled: true,
       doorOpen: true, chartPlaced: true, gotArm: true, gotOpener: true,
+      gotShell: true, gotFeather: true, gotInk: true,
     });
-    state.inv = ['arm', 'opener'];
+    state.inv = ['arm', 'opener', 'ink', 'feather'];
     miraX = targetX = 470;
     facing = 1;
     state.dialogue = {
@@ -69,15 +73,16 @@ function stageShot(name) {
         { id: 'askLeave', label: 'Step away' },
       ],
     };
-    forcedLabels = ['orrery', 'chartTable', 'dialAmber'];
+    forcedLabels = ['chartTable', 'orrery', 'globe', 'echo', 'dialTeal'];
   } else if (name === 'corridor') {
     state.scene = 'corridor';
     Object.assign(state.flags, {
       gotCrank: true, gotChart: true, gotOil: true, crankOiled: true,
       doorOpen: true, chartPlaced: true, gotArm: true, armInstalled: true,
-      dialsSolved: true, gotOpener: true, gotKelp: true,
+      dialsSolved: true, gotOpener: true, gotKelp: true, gotShell: true,
+      gotFeather: true, gotInk: true, gotCompass: true, valveTurned: true,
     });
-    state.inv = ['opener', 'kelp'];
+    state.inv = ['opener', 'kelp', 'ink', 'compass'];
     miraX = targetX = 470;
     facing = 1;
     state.dialogue = {
@@ -85,16 +90,17 @@ function stageShot(name) {
       text: 'The sea is on the other side of a finger’s width of glass. And there — the clam the keeper spoke of.',
       choices: null,
     };
-    forcedLabels = ['clam', 'porthole', 'plaque'];
+    forcedLabels = ['clam', 'valve', 'chest', 'plaque', 'porthole'];
   } else if (name === 'ending') {
     state.scene = 'ending';
     Object.assign(state.flags, {
       gotCrank: true, gotChart: true, gotOil: true, crankOiled: true,
       doorOpen: true, chartPlaced: true, gotArm: true, armInstalled: true,
       dialsSolved: true, gotOpener: true, gotKelp: true, gotLens: true,
-      lensInstalled: true,
+      lensInstalled: true, gotShell: true, gotFeather: true, gotInk: true,
+      gotCompass: true, valveTurned: true, gullBlessed: true,
     });
-    state.inv = ['kelp', 'chart'];
+    state.inv = ['kelp', 'ink', 'feather', 'compass'];
     state.finished = true;
     miraX = targetX = 700;
     facing = -1;
@@ -103,7 +109,7 @@ function stageShot(name) {
       text: 'There. Every star in its place, every tide accounted for. The observatory can be read again — and so can the sky.',
       choices: null,
     };
-    forcedLabels = ['drawingBoard', 'nightOrrery', 'telescope'];
+    forcedLabels = ['starBell', 'telescope', 'drawingBoard', 'nightOrrery', 'gullEnd'];
   }
 }
 if (shotName) stageShot(shotName);
@@ -175,6 +181,7 @@ function playEvents(events) {
     else if (e === 'error') tone(147, 0, 0.22, 'square', 0.05);
     else if (e === 'finish') { tone(523, 0, 0.5); tone(659, 0.12, 0.5); tone(784, 0.24, 0.6); tone(1047, 0.36, 0.9); }
     else if (e === 'travel') tone(440, 0, 0.12, 'triangle', 0.07);
+    else if (e === 'bell') { tone(659, 0, 0.7, 'triangle', 0.14); tone(988, 0.02, 0.5, 'sine', 0.07); tone(1319, 0.05, 0.34, 'sine', 0.04); }
   }
 }
 
@@ -207,6 +214,7 @@ function choiceRects() {
 const SHORT_NAMES = {
   oil: 'Oil', crank: 'Crank', crankOiled: 'Crank', chart: 'Chart',
   arm: 'Arm', opener: 'Opener', lens: 'Lens', kelp: 'Kelp',
+  shell: 'Shell', feather: 'Feather', ink: 'Ink', compass: 'Compass',
 };
 
 function hotspotAt(x, y) {
@@ -566,7 +574,7 @@ function draw(t) {
     ctx.fillRect(miraX - 150, groundY - 280, 300, 300);
   }
   paintMira(ctx, miraX, groundY, t, walking, facing);
-  // hotspot sparkles, then at most three labels
+  // hotspot sparkles, then at most five labels, nearest first
   const list = visibleHotspots(state);
   list.forEach((h, i) => sparkle(ctx, h.x + h.w / 2, h.y + 10, t, i * 1.37));
   let labelled = [];
@@ -580,11 +588,11 @@ function draw(t) {
     });
     if (hoverHotspot) labelled.push(hoverHotspot);
     for (const h of byDistance) {
-      if (labelled.length >= 3) break;
-      if (!labelled.includes(h) && Math.abs(h.x + h.w / 2 - miraX) < 260) labelled.push(h);
+      if (labelled.length >= 5) break;
+      if (!labelled.includes(h) && Math.abs(h.x + h.w / 2 - miraX) < 340) labelled.push(h);
     }
   }
-  for (const h of labelled.slice(0, 3)) {
+  for (const h of labelled.slice(0, 5)) {
     drawLabel(h.x + h.w / 2, h.y - 34, state.selected ? `${ITEMS[state.selected].name} → ${h.label}` : h.label);
   }
   drawHud(t);

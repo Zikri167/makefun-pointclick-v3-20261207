@@ -274,13 +274,316 @@ export function paintMira(ctx, x, groundY, t, walking, facing) {
   ctx.restore();
 }
 
+// The warden gull: the observatory's second resident, big enough to
+// argue with. Perched, feathered, and visibly alive — head tilts, wing
+// settles, crest bobs. Feet at (x, y); flip faces it left.
+export function paintWardenGull(ctx, x, y, t, s, flip) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(flip * s, s);
+  const bob = Math.sin(t * 1.6) * 1.6;
+  const tilt = Math.sin(t * 0.9) * 0.09;
+  ellipse(ctx, 0, 3, 30, 5, 'rgba(6,8,18,0.3)');
+  // tail feathers, fanned behind
+  ctx.fillStyle = '#cdd8e6';
+  for (let i = -1; i <= 1; i += 1) {
+    ctx.save();
+    ctx.translate(-26, -22 + bob);
+    ctx.rotate(0.5 + i * 0.22);
+    ctx.beginPath();
+    ctx.ellipse(-12, 0, 15, 4.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  // body: plump, shaded from pearl to slate
+  const body = ctx.createLinearGradient(0, -44, 0, -4);
+  body.addColorStop(0, '#f7fafd');
+  body.addColorStop(0.6, '#dde6f0');
+  body.addColorStop(1, '#aebfd2');
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.ellipse(0, -24 + bob, 36, 21, -0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(35,32,58,0.35)';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  // folded wing with feather arcs
+  ctx.save();
+  ctx.translate(-4, -26 + bob);
+  ctx.rotate(Math.sin(t * 2.1) * 0.03);
+  ctx.fillStyle = '#b9c8da';
+  ctx.beginPath();
+  ctx.moveTo(-26, 2);
+  ctx.quadraticCurveTo(-6, -14, 20, -6);
+  ctx.quadraticCurveTo(24, 4, 8, 10);
+  ctx.quadraticCurveTo(-12, 13, -26, 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8fa5bd';
+  ctx.lineWidth = 1.7;
+  for (let i = 0; i < 3; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(-18 + i * 4, 2 + i * 2);
+    ctx.quadraticCurveTo(0, -6 + i * 3, 16 - i * 2, 0 + i * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#5d7290';
+  ctx.beginPath();
+  ctx.ellipse(17, 3, 6, 3.4, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // chest fluff
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(22, -18 + bob, 13, 11, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  // head, tilting with opinions
+  ctx.save();
+  ctx.translate(28, -40 + bob);
+  ctx.rotate(tilt);
+  ctx.fillStyle = '#fbfdff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 14.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(35,32,58,0.3)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  // crest feather
+  ctx.strokeStyle = '#d5e1ee';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-4, -13);
+  ctx.quadraticCurveTo(-8, -21, -15, -22 + Math.sin(t * 2.6) * 1.5);
+  ctx.stroke();
+  // beak: long, orange, with the red spot of office
+  ctx.fillStyle = '#f0a03a';
+  ctx.beginPath();
+  ctx.moveTo(11, -3);
+  ctx.lineTo(30, 1.5);
+  ctx.lineTo(11, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#d95f43';
+  ctx.beginPath();
+  ctx.arc(20, 2.4, 2.2, 0, Math.PI * 2);
+  ctx.fill();
+  // eye: bright, judging
+  const gullBlink = (t % 4.1) < 0.1;
+  if (gullBlink) {
+    ctx.strokeStyle = '#23203a';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(3, -3);
+    ctx.lineTo(9, -3);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#23203a';
+    ctx.beginPath();
+    ctx.arc(6, -3, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff6e8';
+    ctx.beginPath();
+    ctx.arc(6.9, -3.9, 0.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+  // legs and webbed feet gripping the perch
+  ctx.strokeStyle = '#e8912f';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(-4, -6);
+  ctx.lineTo(-5, 1);
+  ctx.moveTo(8, -6);
+  ctx.lineTo(9, 1);
+  ctx.stroke();
+  ctx.fillStyle = '#e8912f';
+  ctx.beginPath();
+  ctx.ellipse(-5, 2.4, 6.4, 2.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(10, 2.4, 6.4, 2.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// The Keeper's Echo, standing in the map room: a translucent figure in
+// a long robe, stepped half out of the tall mirror. Feet at groundY.
+export function paintEchoFigure(ctx, x, groundY, t) {
+  const sway = Math.sin(t * 0.8) * 2.4;
+  ctx.save();
+  ctx.translate(x + sway, groundY);
+  // light pooled at her feet
+  const poolPulse = 0.32 + 0.08 * Math.sin(t * 1.7);
+  const pool = ctx.createRadialGradient(0, -4, 4, 0, -4, 74);
+  pool.addColorStop(0, 'rgba(200,232,255,0.55)');
+  pool.addColorStop(1, 'rgba(200,232,255,0)');
+  ctx.globalAlpha = poolPulse + 0.3;
+  ctx.fillStyle = pool;
+  ctx.beginPath();
+  ctx.ellipse(0, -4, 74, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  // the robe: layered veils widening to a wavy hem that never quite lands
+  const robe = ctx.createLinearGradient(0, -196, 0, -4);
+  robe.addColorStop(0, 'rgba(226,242,255,0.78)');
+  robe.addColorStop(0.55, 'rgba(178,212,240,0.5)');
+  robe.addColorStop(1, 'rgba(140,180,220,0.16)');
+  ctx.fillStyle = robe;
+  ctx.beginPath();
+  ctx.moveTo(-17, -188);
+  ctx.quadraticCurveTo(-30, -110, -38, -26);
+  for (let i = 0; i <= 4; i += 1) {
+    const hx = -38 + i * 19;
+    ctx.quadraticCurveTo(hx + 9, -12 + Math.sin(t * 1.3 + i * 1.6) * 3, hx + 19, -24);
+  }
+  ctx.quadraticCurveTo(30, -110, 17, -188);
+  ctx.quadraticCurveTo(0, -198, -17, -188);
+  ctx.fill();
+  // an inner veil, brighter, so she reads as depth not fog
+  ctx.fillStyle = 'rgba(240,250,255,0.34)';
+  ctx.beginPath();
+  ctx.moveTo(-9, -182);
+  ctx.quadraticCurveTo(-16, -100, -19, -30);
+  ctx.quadraticCurveTo(0, -20, 19, -30);
+  ctx.quadraticCurveTo(16, -100, 9, -182);
+  ctx.quadraticCurveTo(0, -190, -9, -182);
+  ctx.fill();
+  // sash of deeper blue across the robe
+  ctx.strokeStyle = 'rgba(90,130,175,0.55)';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(-20, -150);
+  ctx.quadraticCurveTo(2, -132, 22, -104);
+  ctx.stroke();
+  // arms: one raised in greeting, one resting
+  ctx.strokeStyle = 'rgba(215,238,255,0.75)';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(15, -178);
+  ctx.quadraticCurveTo(34, -162, 38, -140 + Math.sin(t * 1.1) * 2.4);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-15, -178);
+  ctx.quadraticCurveTo(-30, -150, -26, -122);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240,250,255,0.85)';
+  ctx.beginPath();
+  ctx.arc(38, -138 + Math.sin(t * 1.1) * 2.4, 5.4, 0, Math.PI * 2);
+  ctx.arc(-26, -120, 5.4, 0, Math.PI * 2);
+  ctx.fill();
+  // head: pale, kind, unmistakably a person
+  const face = ctx.createRadialGradient(3, -224, 4, 0, -218, 30);
+  face.addColorStop(0, 'rgba(248,253,255,0.95)');
+  face.addColorStop(1, 'rgba(185,214,240,0.7)');
+  ctx.fillStyle = face;
+  ctx.beginPath();
+  ctx.ellipse(0, -218, 21, 25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // hair swept up into the keeper's bun
+  ctx.fillStyle = 'rgba(120,158,198,0.75)';
+  ctx.beginPath();
+  ctx.ellipse(-2, -238, 22, 13, -0.2, Math.PI * 0.95, Math.PI * 2.05);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(-19, -246, 8.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-21, -232);
+  ctx.quadraticCurveTo(-25, -210, -19, -198);
+  ctx.quadraticCurveTo(-14, -212, -15, -230);
+  ctx.closePath();
+  ctx.fill();
+  // face
+  ctx.fillStyle = 'rgba(52,72,102,0.85)';
+  ctx.beginPath();
+  ctx.ellipse(-6, -219, 2.4, 3.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(8, -219, 2.4, 3.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(52,72,102,0.8)';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(-3, -206);
+  ctx.quadraticCurveTo(2, -202, 7, -206);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(-10, -227);
+  ctx.quadraticCurveTo(-6, -229, -2, -227);
+  ctx.moveTo(4, -227);
+  ctx.quadraticCurveTo(8, -229, 12, -227);
+  ctx.stroke();
+  // shimmer lines drifting down the veil
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 1.6;
+  for (let i = -2; i <= 2; i += 1) {
+    ctx.globalAlpha = 0.2 + 0.16 * Math.sin(t * 1.9 + i * 1.4);
+    ctx.beginPath();
+    ctx.moveTo(i * 11, -196);
+    ctx.quadraticCurveTo(i * 13 + Math.sin(t + i) * 3, -110, i * 15, -34);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // motes of light rising around her
+  ctx.fillStyle = 'rgba(220,242,255,0.8)';
+  for (let i = 0; i < 7; i += 1) {
+    const my = -8 - ((t * 13 + i * 41) % 180);
+    const mx = Math.sin(i * 2.3 + t * 0.7) * 30;
+    ctx.globalAlpha = 0.25 + 0.5 * Math.abs(Math.sin(t * 1.4 + i * 2.1));
+    ctx.beginPath();
+    ctx.arc(mx, my, 1.7 + (i % 3) * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
 // A close-up face for the dialogue box: Mira, or the silvery Echo.
 export function paintPortrait(ctx, x, y, r, t, speaker) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.clip();
-  if (speaker === 'The Keeper’s Echo') {
+  if (speaker === 'Warden Gull') {
+    const sky = ctx.createLinearGradient(x, y - r, x, y + r);
+    sky.addColorStop(0, '#c96f4a');
+    sky.addColorStop(0.55, '#7a5a7e');
+    sky.addColorStop(1, '#2e4a66');
+    ctx.fillStyle = sky;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    ellipse(ctx, x - r * 0.3, y + r * 0.55, r * 0.75, r * 0.42, '#dde6f0');
+    ctx.fillStyle = '#fbfdff';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.08, y - r * 0.02, r * 0.52, r * 0.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#d5e1ee';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.2, y - r * 0.58);
+    ctx.quadraticCurveTo(x - r * 0.34, y - r * 0.86, x - r * 0.58, y - r * 0.88 + Math.sin(t * 2.6) * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#f0a03a';
+    ctx.beginPath();
+    ctx.moveTo(x + r * 0.34, y - r * 0.08);
+    ctx.lineTo(x + r * 1.02, y + r * 0.08);
+    ctx.lineTo(x + r * 0.34, y + r * 0.22);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d95f43';
+    ctx.beginPath();
+    ctx.arc(x + r * 0.66, y + r * 0.1, r * 0.07, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#23203a';
+    ctx.beginPath();
+    ctx.arc(x + r * 0.12, y - r * 0.16, r * 0.085, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff6e8';
+    ctx.beginPath();
+    ctx.arc(x + r * 0.15, y - r * 0.19, r * 0.03, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8fa5bd';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.55, y + r * 0.5);
+    ctx.quadraticCurveTo(x - r * 0.2, y + r * 0.36, x + r * 0.18, y + r * 0.5);
+    ctx.stroke();
+  } else if (speaker === 'The Keeper’s Echo') {
     const g = ctx.createRadialGradient(x, y, 4, x, y, r * 1.4);
     g.addColorStop(0, '#dfe9f2');
     g.addColorStop(1, '#5d7290');
@@ -494,6 +797,136 @@ export function paintItemIcon(ctx, item, x, y, s) {
     ctx.beginPath();
     ctx.ellipse(-5, -6, 4, 2.4, -0.6, 0, Math.PI * 2);
     ctx.fill();
+  } else if (item === 'shell') {
+    const sg = ctx.createLinearGradient(-14, -14, 16, 16);
+    sg.addColorStop(0, '#f6d9c8');
+    sg.addColorStop(0.55, '#e8a58e');
+    sg.addColorStop(1, '#b96a5e');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(0, 2, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8a4a3e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(1, 2, 10, 0.4, Math.PI * 1.7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(1, 2, 5.4, 0.4, Math.PI * 1.8);
+    ctx.stroke();
+    ctx.fillStyle = '#fff3e2';
+    ctx.beginPath();
+    ctx.ellipse(-6, -6, 4.4, 2.6, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#a85a4c';
+    ctx.beginPath();
+    ctx.moveTo(8, 12);
+    ctx.quadraticCurveTo(17, 15, 14, 20);
+    ctx.quadraticCurveTo(7, 18, 8, 12);
+    ctx.fill();
+  } else if (item === 'feather') {
+    ctx.save();
+    ctx.rotate(0.5);
+    ctx.fillStyle = '#f2f6fb';
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.quadraticCurveTo(11, -8, 7, 8);
+    ctx.quadraticCurveTo(4, 16, 0, 18);
+    ctx.quadraticCurveTo(-5, 14, -7, 4);
+    ctx.quadraticCurveTo(-9, -9, 0, -20);
+    ctx.fill();
+    ctx.strokeStyle = '#aebfd2';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, -18);
+    ctx.lineTo(0, 20);
+    ctx.stroke();
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, -12 + i * 6);
+      ctx.lineTo(6, -16 + i * 6);
+      ctx.moveTo(0, -12 + i * 6);
+      ctx.lineTo(-6, -16 + i * 6);
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (item === 'ink') {
+    ctx.fillStyle = '#23203a';
+    rrect(ctx, -10, -4, 20, 22, 4);
+    ctx.fill();
+    ctx.fillStyle = '#31456e';
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 10, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#0e1428';
+    ctx.beginPath();
+    ctx.ellipse(0, -4.6, 6.4, 2.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(190,220,255,0.8)';
+    ctx.beginPath();
+    ctx.ellipse(-2.4, -5.4, 2.2, 0.9, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#c9a45c';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(-10, 6);
+    ctx.lineTo(10, 6);
+    ctx.stroke();
+    ctx.fillStyle = '#dfe6ee';
+    ctx.save();
+    ctx.translate(9, -13);
+    ctx.rotate(0.5);
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(3, 4);
+    ctx.lineTo(-3, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  } else if (item === 'compass') {
+    const cg = ctx.createRadialGradient(-4, -5, 2, 0, 0, 17);
+    cg.addColorStop(0, '#f6ecd4');
+    cg.addColorStop(1, '#d9c49a');
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.arc(0, 0, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8a6a2e';
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.strokeStyle = '#8a6a2e';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      ctx.lineTo(Math.cos(a) * 13.6, Math.sin(a) * 13.6);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#b03a3a';
+    ctx.beginPath();
+    ctx.moveTo(0, -11);
+    ctx.lineTo(3, 0);
+    ctx.lineTo(-3, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#31456e';
+    ctx.beginPath();
+    ctx.moveTo(0, 11);
+    ctx.lineTo(3, 0);
+    ctx.lineTo(-3, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#c9a45c';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#8a6a2e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(0, -19, 3.6, 0, Math.PI * 2);
+    ctx.stroke();
   } else if (item === 'kelp') {
     ctx.strokeStyle = '#57c785';
     ctx.lineWidth = 4;
@@ -519,6 +952,28 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.fillRect(0, 0, W, 345);
   glow(ctx, 872, 320, 230, 'rgba(255,190,110,0.85)', 0.5);
   ellipse(ctx, 872, 320, 32, 28, '#ffd9a0');
+  // the sky in bands: violet deepening upward, ember lingering low
+  ctx.globalAlpha = 0.16;
+  ctx.fillStyle = '#141b3d';
+  ctx.fillRect(0, 0, W, 64);
+  ctx.globalAlpha = 0.1;
+  ctx.fillStyle = '#7a4a63';
+  ctx.fillRect(0, 150, W, 42);
+  ctx.globalAlpha = 0.13;
+  ctx.fillStyle = '#f2a56a';
+  ctx.fillRect(0, 268, W, 30);
+  ctx.globalAlpha = 1;
+  // first stars pricking through the upper dusk
+  for (let i = 0; i < 70; i += 1) {
+    const sx = rng() * W;
+    const sy = rng() * 170;
+    ctx.globalAlpha = (1 - sy / 190) * (0.3 + rng() * 0.6) * (0.6 + 0.4 * Math.sin(t * 1.8 + i * 2.3));
+    ctx.fillStyle = '#eef2ff';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 0.8 + rng() * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
   // dusk clouds, layered and slow
   for (let i = 0; i < 14; i += 1) {
     const cx = rng() * W;
@@ -527,6 +982,9 @@ function paintTerrace(ctx, state, t, seed) {
     ctx.globalAlpha = 0.09 + rng() * 0.13;
     ellipse(ctx, cx + drift, cy, 90 + rng() * 150, 10 + rng() * 12, i % 3 ? '#2c2447' : '#e8906a');
     ellipse(ctx, cx + drift + 30, cy + 7, 60 + rng() * 90, 7 + rng() * 8, i % 3 ? '#241d3d' : '#d97f5c');
+    // a rim of ember light along each cloud's underside
+    ctx.globalAlpha *= 1.7;
+    ellipse(ctx, cx + drift + 12, cy + 13, 70 + rng() * 110, 3.4, '#ffb37a');
   }
   ctx.globalAlpha = 1;
   // sea with a column of sun-streaks
@@ -553,6 +1011,75 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.quadraticCurveTo(1150, 306, 1010, 345);
   ctx.closePath();
   ctx.fill();
+  // a lighthouse keeping the far headland, beam sweeping the dusk
+  ctx.save();
+  ctx.translate(200, 318);
+  ctx.fillStyle = '#e8e2d4';
+  ctx.beginPath();
+  ctx.moveTo(-9, 26);
+  ctx.lineTo(-6, -22);
+  ctx.lineTo(6, -22);
+  ctx.lineTo(9, 26);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#b03a3a';
+  ctx.fillRect(-7.4, -8, 14.8, 8);
+  ctx.fillRect(-8.4, 8, 16.8, 8);
+  ctx.fillStyle = '#2c2447';
+  ctx.fillRect(-7, -30, 14, 9);
+  glow(ctx, 0, -25, 30, 'rgba(255,220,150,0.85)', 0.75);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.beginPath();
+  ctx.arc(0, -25, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.1 + 0.04 * Math.sin(t * 0.7);
+  ctx.fillStyle = '#ffe2b0';
+  ctx.beginPath();
+  ctx.moveTo(0, -25);
+  ctx.lineTo(190, -2);
+  ctx.lineTo(190, 26);
+  ctx.closePath();
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  // a sailboat making for harbour before the storm
+  ctx.save();
+  ctx.translate(452 + Math.sin(t * 0.22) * 5, 376);
+  ctx.fillStyle = '#241d3d';
+  ctx.beginPath();
+  ctx.moveTo(-22, 0);
+  ctx.lineTo(22, 0);
+  ctx.lineTo(14, 8);
+  ctx.lineTo(-14, 8);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(0, -2);
+  ctx.lineTo(0, -30);
+  ctx.lineTo(15, -2);
+  ctx.closePath();
+  ctx.fillStyle = '#3d3358';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(-2, -2);
+  ctx.lineTo(-2, -24);
+  ctx.lineTo(-13, -2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // distant gulls heading home across the ember band
+  ctx.strokeStyle = 'rgba(36,29,61,0.75)';
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < 4; i += 1) {
+    const gx = 180 + i * 120 + Math.sin(t * 0.4 + i * 2) * 7;
+    const gy = 120 + (i % 3) * 26;
+    const flap = Math.sin(t * 3.2 + i * 1.7) * 3;
+    ctx.beginPath();
+    ctx.moveTo(gx - 11, gy + flap);
+    ctx.quadraticCurveTo(gx - 4, gy - 4, gx, gy);
+    ctx.quadraticCurveTo(gx + 4, gy - 4, gx + 11, gy + flap);
+    ctx.stroke();
+  }
   // wet terrace sand and stone
   ctx.fillStyle = vgrad(ctx, 440, H, [[0, '#6e5648'], [0.4, '#54403c'], [1, '#332a33']]);
   ctx.fillRect(0, 440, W, H - 440);
@@ -561,6 +1088,93 @@ function paintTerrace(ctx, state, t, seed) {
     ellipse(ctx, rng() * W, 470 + rng() * 220, 40 + rng() * 110, 7 + rng() * 10, rng() > 0.5 ? '#8a6a52' : '#241d2c');
   }
   ctx.globalAlpha = 1;
+  // a path of worn stone slabs from the steps to the dome door
+  for (let i = 0; i < 9; i += 1) {
+    const sx = 250 + i * 88;
+    const sy = 528 + Math.sin(i * 1.7) * 5;
+    ctx.fillStyle = i % 2 ? '#5d4c46' : '#66544c';
+    ctx.beginPath();
+    ctx.ellipse(sx, sy, 40, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(20,14,20,0.4)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,180,0.16)';
+    ctx.beginPath();
+    ctx.ellipse(sx - 4, sy - 2, 30, 6, 0, Math.PI * 1.05, Math.PI * 1.7);
+    ctx.stroke();
+  }
+  // crates, a bucket, and a coil of rope: the terrace is worked, not staged
+  ctx.fillStyle = '#5d4226';
+  ctx.fillRect(36, 496, 62, 48);
+  ctx.fillStyle = '#6d4e2e';
+  ctx.fillRect(48, 462, 54, 40);
+  ctx.strokeStyle = '#3d2a16';
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(36, 496, 62, 48);
+  ctx.strokeRect(48, 462, 54, 40);
+  ctx.beginPath();
+  ctx.moveTo(36, 520);
+  ctx.lineTo(98, 520);
+  ctx.moveTo(48, 482);
+  ctx.lineTo(102, 482);
+  ctx.moveTo(48, 462);
+  ctx.lineTo(102, 502);
+  ctx.moveTo(102, 462);
+  ctx.lineTo(48, 502);
+  ctx.stroke();
+  ctx.fillStyle = '#7d8a96';
+  ctx.beginPath();
+  ctx.moveTo(112, 512);
+  ctx.lineTo(140, 512);
+  ctx.lineTo(136, 540);
+  ctx.lineTo(116, 540);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#5d6a76';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(126, 512, 13, Math.PI, 0);
+  ctx.stroke();
+  ctx.strokeStyle = '#b59a6a';
+  ctx.lineWidth = 4;
+  for (const rr of [17, 12, 7]) {
+    ctx.beginPath();
+    ctx.ellipse(378, 532, rr, rr * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  // shells and a starfish left by the tide
+  for (const [sx, sy, sc] of [[548, 522, 1], [806, 512, 0.8], [300, 538, 0.9]]) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(sc, sc);
+    ctx.fillStyle = '#e8a58e';
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, Math.PI, 0);
+    ctx.fill();
+    ctx.strokeStyle = '#b96a5e';
+    ctx.lineWidth = 1.4;
+    for (let i = -2; i <= 2; i += 1) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(i * 2.6, -5.4 + Math.abs(i) * 0.9);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.translate(688, 492);
+  ctx.fillStyle = '#d97f5c';
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * 7, Math.sin(a) * 4.4, 7.4, 3.2, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   // tidal pool holding the dusk
   const pool = ctx.createLinearGradient(660, 505, 880, 560);
   pool.addColorStop(0, '#e8906a');
@@ -667,6 +1281,122 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.restore();
   ctx.fillStyle = '#3d3348';
   ctx.fillRect(968, 470, 28, 72);
+  // the barometer post: brass gauge, needle sinking toward storm
+  ctx.fillStyle = '#4a3a30';
+  ctx.fillRect(99, 404, 13, 108);
+  ctx.fillStyle = '#5d4a3a';
+  ctx.beginPath();
+  ctx.moveTo(88, 404);
+  ctx.lineTo(124, 404);
+  ctx.lineTo(106, 384);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#2c1f1a';
+  ctx.beginPath();
+  ctx.arc(106, 384, 27, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 3.4;
+  ctx.stroke();
+  ctx.fillStyle = '#f2e3bb';
+  ctx.beginPath();
+  ctx.arc(106, 384, 21, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#8a6a2e';
+  ctx.lineWidth = 1.6;
+  for (let i = 0; i < 9; i += 1) {
+    const a = Math.PI * 0.75 + (i / 8) * Math.PI * 1.5;
+    ctx.beginPath();
+    ctx.moveTo(106 + Math.cos(a) * 15.5, 384 + Math.sin(a) * 15.5);
+    ctx.lineTo(106 + Math.cos(a) * 19, 384 + Math.sin(a) * 19);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = '#b03a3a';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(106, 384);
+  ctx.lineTo(106 + Math.cos(Math.PI * 0.82) * 16, 384 + Math.sin(Math.PI * 0.82) * 16);
+  ctx.stroke();
+  ctx.fillStyle = '#5d4420';
+  ctx.beginPath();
+  ctx.arc(106, 384, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(106, 384, 18, Math.PI * 1.15, Math.PI * 1.5);
+  ctx.stroke();
+  // the harbour bell on its gallows, rope swaying in the sea wind
+  ctx.fillStyle = '#4a3a30';
+  ctx.fillRect(886, 304, 11, 172);
+  ctx.fillRect(924, 304, 11, 172);
+  ctx.fillStyle = '#5d4a3a';
+  ctx.fillRect(878, 294, 66, 12);
+  ctx.save();
+  ctx.translate(910, 306);
+  ctx.rotate(Math.sin(t * 1.15) * 0.035);
+  const bellG = ctx.createLinearGradient(-16, 0, 16, 0);
+  bellG.addColorStop(0, '#8a6a2e');
+  bellG.addColorStop(0.45, '#e8c877');
+  bellG.addColorStop(1, '#7a5a26');
+  ctx.fillStyle = bellG;
+  ctx.beginPath();
+  ctx.moveTo(-7, 4);
+  ctx.quadraticCurveTo(-15, 22, -17, 34);
+  ctx.lineTo(17, 34);
+  ctx.quadraticCurveTo(15, 22, 7, 4);
+  ctx.quadraticCurveTo(0, -2, -7, 4);
+  ctx.fill();
+  ctx.fillStyle = '#5d4420';
+  ctx.beginPath();
+  ctx.arc(0, 38, 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b59a6a';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(0, 40);
+  ctx.quadraticCurveTo(3, 90, -2, 142);
+  ctx.stroke();
+  ctx.fillStyle = '#8a6a3a';
+  ctx.beginPath();
+  ctx.arc(-2, 144, 4.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  // the observatory sign, chained high on the dome drum
+  ctx.fillStyle = '#33231a';
+  rrect(ctx, 950, 298, 132, 30, 5);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 2;
+  rrect(ctx, 950, 298, 132, 30, 5);
+  ctx.stroke();
+  ctx.strokeStyle = '#8a8a96';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(962, 298);
+  ctx.lineTo(962, 288);
+  ctx.moveTo(1070, 298);
+  ctx.lineTo(1070, 288);
+  ctx.stroke();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = '700 11.5px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SUNKEN OBSERVATORY', 1016, 314);
+  // a lantern hanging by the dome door, already lit against the dusk
+  ctx.strokeStyle = '#2c1f1a';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(1032, 372);
+  ctx.lineTo(1032, 388);
+  ctx.stroke();
+  glow(ctx, 1032, 404, 52, 'rgba(255,205,120,0.7)', 0.5);
+  ctx.fillStyle = '#2c1f1a';
+  rrect(ctx, 1021, 388, 22, 32, 4);
+  ctx.fill();
+  ctx.fillStyle = '#ffd9a0';
+  rrect(ctx, 1026, 394, 12, 19, 3);
+  ctx.fill();
   // bench with chart tube and oil flask
   ctx.fillStyle = '#5d3a1e';
   ctx.fillRect(405, 498, 250, 14);
@@ -723,35 +1453,31 @@ function paintTerrace(ctx, state, t, seed) {
     ctx.fillStyle = '#c9a45c';
     ctx.fillRect(200, 492, 20, 16);
   }
-  // gull on its post
+  // the warden gull on its post, with a fish bucket it pretends not to guard
   ctx.fillStyle = '#4a3a30';
-  ctx.fillRect(330, 392, 12, 120);
-  ctx.save();
-  ctx.translate(336, 368);
-  ctx.rotate(Math.sin(t * 1.3) * 0.04);
-  ellipse(ctx, 0, 0, 30, 17, '#e8ecf2');
+  ctx.fillRect(327, 392, 15, 122);
+  ctx.fillStyle = '#5d4a3a';
+  ctx.fillRect(318, 386, 34, 8);
+  paintWardenGull(ctx, 336, 388, t, 1.22, 1);
+  ctx.fillStyle = '#7d8a96';
   ctx.beginPath();
-  ctx.arc(24, -13, 11, 0, Math.PI * 2);
-  ctx.fillStyle = '#f4f7fb';
-  ctx.fill();
-  ctx.fillStyle = '#e8a33a';
-  ctx.beginPath();
-  ctx.moveTo(33, -13);
-  ctx.lineTo(47, -9);
-  ctx.lineTo(33, -7);
+  ctx.moveTo(288, 500);
+  ctx.lineTo(316, 500);
+  ctx.lineTo(312, 526);
+  ctx.lineTo(292, 526);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#23203a';
+  ctx.fillStyle = '#bfeaf5';
   ctx.beginPath();
-  ctx.arc(27, -15, 2.2, 0, Math.PI * 2);
+  ctx.ellipse(302, 500, 13, 3.4, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = '#b9c4d4';
-  ctx.lineWidth = 3;
+  ctx.fillStyle = '#5d8aa6';
   ctx.beginPath();
-  ctx.moveTo(-24, -4);
-  ctx.quadraticCurveTo(-2, -14, 18, -4);
-  ctx.stroke();
-  ctx.restore();
+  ctx.moveTo(300, 498);
+  ctx.lineTo(308, 490);
+  ctx.lineTo(310, 499);
+  ctx.closePath();
+  ctx.fill();
   // foreground rocks
   ctx.fillStyle = '#1d1828';
   ctx.beginPath();
@@ -832,6 +1558,7 @@ function paintOrrery(ctx, cx, cy, scale, t, state, turning) {
       ctx.beginPath();
       ctx.arc(px, py, p.size, 0, Math.PI * 2);
       ctx.fill();
+      if (turning) sparkle(ctx, px + p.size + 4, py - p.size - 2, t, p.r * 0.11);
     }
   } else {
     ctx.fillStyle = 'rgba(200,190,170,0.5)';
@@ -920,6 +1647,52 @@ function paintMapRoom(ctx, state, t, seed) {
   ctx.moveTo(660, 73);
   ctx.lineTo(660, 297);
   ctx.stroke();
+  // a pinned star map and a candle sconce on the right wall
+  ctx.save();
+  ctx.translate(884, 196);
+  ctx.rotate(-0.03);
+  ctx.fillStyle = '#e9dcc0';
+  rrect(ctx, -76, -58, 152, 116, 4);
+  ctx.fill();
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = 2.2;
+  rrect(ctx, -76, -58, 152, 116, 4);
+  ctx.stroke();
+  const posterPts = [[-52, 22], [-28, -6], [-2, 12], [24, -18], [48, 2], [58, -30]];
+  ctx.strokeStyle = '#31456e';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  posterPts.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+  ctx.stroke();
+  for (const [px, py] of posterPts) {
+    ctx.fillStyle = '#31456e';
+    ctx.beginPath();
+    ctx.arc(px, py, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = 'rgba(49,69,110,0.45)';
+  ctx.beginPath();
+  ctx.arc(0, -4, 44, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#b03a3a';
+  ctx.beginPath();
+  ctx.arc(-70, -52, 3.6, 0, Math.PI * 2);
+  ctx.arc(70, -52, 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#2c1f1a';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(1006, 268);
+  ctx.quadraticCurveTo(992, 252, 994, 240);
+  ctx.stroke();
+  ctx.fillStyle = '#e9dcc0';
+  ctx.fillRect(990, 222, 8, 20);
+  glow(ctx, 994, 216, 44, 'rgba(255,205,120,0.8)', 0.6);
+  ctx.fillStyle = '#ffd9a0';
+  ctx.beginPath();
+  ctx.ellipse(994, 216, 3.4, 6.4 + Math.sin(t * 7) * 0.8, 0, 0, Math.PI * 2);
+  ctx.fill();
   // shelves of books, left wall
   for (let s = 0; s < 2; s += 1) {
     const sy = 250 + s * 78;
@@ -1021,9 +1794,9 @@ function paintMapRoom(ctx, state, t, seed) {
   ctx.beginPath();
   ctx.ellipse(1185, 330, 43, 106, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.globalAlpha = 0.4 + 0.14 * Math.sin(t * 1.4);
+  ctx.globalAlpha = 0.15 + 0.05 * Math.sin(t * 1.4);
   ellipse(ctx, 1185, 310, 17, 24, '#eef6ff');
-  ctx.globalAlpha = 0.3;
+  ctx.globalAlpha = 0.1;
   ellipse(ctx, 1185, 362, 24, 34, '#dfeaf6');
   ctx.globalAlpha = 1;
   ctx.strokeStyle = 'rgba(255,255,255,0.55)';
@@ -1032,6 +1805,9 @@ function paintMapRoom(ctx, state, t, seed) {
   ctx.moveTo(1162, 250);
   ctx.lineTo(1196, 410);
   ctx.stroke();
+  // the Keeper's Echo herself, stepped half out of the glass to stand
+  // in the room and be spoken with
+  paintEchoFigure(ctx, 1100, 548, t);
   // terrace door, far left
   ctx.fillStyle = '#33231a';
   rrect(ctx, 34, 306, 84, 214, 10);
@@ -1044,6 +1820,57 @@ function paintMapRoom(ctx, state, t, seed) {
   ctx.beginPath();
   ctx.arc(102, 418, 5, 0, Math.PI * 2);
   ctx.fill();
+  // the star globe on its stand, tilted to the southern sky
+  ctx.save();
+  ctx.translate(845, 452);
+  ctx.strokeStyle = '#5d3a1e';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(0, 18);
+  ctx.lineTo(-26, 52);
+  ctx.moveTo(0, 18);
+  ctx.lineTo(26, 52);
+  ctx.moveTo(0, 18);
+  ctx.lineTo(0, 54);
+  ctx.stroke();
+  ctx.fillStyle = '#4a3220';
+  ctx.beginPath();
+  ctx.ellipse(0, 54, 34, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.rotate(-0.42);
+  const globeG = ctx.createRadialGradient(-10, -12, 4, 0, -16, 40);
+  globeG.addColorStop(0, '#7fd4c8');
+  globeG.addColorStop(0.6, '#2e7f86');
+  globeG.addColorStop(1, '#1c4a5e');
+  ctx.fillStyle = globeG;
+  ctx.beginPath();
+  ctx.arc(0, -16, 36, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(233,220,192,0.85)';
+  const landRng = seededRng(seed + 97);
+  for (let i = 0; i < 6; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(-24 + landRng() * 48, -38 + landRng() * 44, 5 + landRng() * 9, 3.4 + landRng() * 5, landRng() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,243,207,0.9)';
+  for (let i = 0; i < 9; i += 1) {
+    ctx.beginPath();
+    ctx.arc(-26 + landRng() * 52, -42 + landRng() * 52, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.ellipse(0, -16, 40, 12, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -58);
+  ctx.lineTo(0, 26);
+  ctx.stroke();
+  ctx.restore();
+  ctx.restore();
   // the orrery, heart of the room
   paintOrrery(ctx, 660, 352, 1.12, t, state, state.flags.dialsSolved);
   // three dawn dials
@@ -1084,6 +1911,42 @@ function paintMapRoom(ctx, state, t, seed) {
     ctx.arc(d.x, 512, lit ? 8.5 : 6, 0, Math.PI * 2);
     ctx.fill();
   }
+  // fallen chart pages and an hourglass: work in progress, everywhere
+  ctx.save();
+  ctx.translate(968, 534);
+  ctx.rotate(0.16);
+  ctx.fillStyle = 'rgba(233,220,192,0.85)';
+  ctx.fillRect(-30, -6, 60, 12);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(1036, 540);
+  ctx.rotate(-0.1);
+  ctx.fillStyle = 'rgba(233,220,192,0.7)';
+  ctx.fillRect(-24, -5, 48, 10);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(496, 262);
+  ctx.fillStyle = '#8a6a2e';
+  ctx.fillRect(-9, -16, 18, 3.4);
+  ctx.fillRect(-9, 12.6, 18, 3.4);
+  ctx.fillStyle = 'rgba(190,225,235,0.5)';
+  ctx.beginPath();
+  ctx.moveTo(-7, -12.6);
+  ctx.lineTo(7, -12.6);
+  ctx.lineTo(1.6, 0);
+  ctx.lineTo(7, 12.6);
+  ctx.lineTo(-7, 12.6);
+  ctx.lineTo(-1.6, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e8c877';
+  ctx.beginPath();
+  ctx.moveTo(-5, 12.6);
+  ctx.lineTo(5, 12.6);
+  ctx.lineTo(0, 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
   // glass hatch in the floor
   ctx.save();
   ctx.translate(945, 526);
@@ -1260,6 +2123,42 @@ function paintCorridor(ctx, state, t, seed) {
     }
     glow(ctx, 215, 420, 80, 'rgba(120,255,180,0.5)', 0.35);
   }
+  // a glowing anemone cluster and a baby clam at the kelp's feet
+  for (let i = 0; i < 6; i += 1) {
+    const ax = 258 + i * 9;
+    ctx.strokeStyle = i % 2 ? '#e88ab0' : '#c86ab0';
+    ctx.lineWidth = 3.4;
+    ctx.beginPath();
+    ctx.moveTo(ax, 528);
+    ctx.quadraticCurveTo(ax + Math.sin(t * 1.4 + i) * 5, 508, ax + Math.sin(t * 1.1 + i * 2) * 8, 494 - (i % 3) * 4);
+    ctx.stroke();
+  }
+  glow(ctx, 280, 508, 40, 'rgba(240,150,200,0.45)', 0.35);
+  ctx.save();
+  ctx.translate(336, 532);
+  ctx.fillStyle = '#8a6a9e';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 9, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.fillStyle = '#a87fa8';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 22, 14, 0, Math.PI, 0);
+  ctx.fill();
+  ctx.restore();
+  // a starfish pressed to the glass floor, watching the corridor go by
+  ctx.save();
+  ctx.translate(452, 534);
+  ctx.fillStyle = 'rgba(217,127,92,0.85)';
+  for (let i = 0; i < 5; i += 1) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a) * 8, Math.sin(a) * 5, 8.4, 3.6, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, 4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
   // the great clam
   ctx.save();
   ctx.translate(610, 502);
@@ -1290,6 +2189,112 @@ function paintCorridor(ctx, state, t, seed) {
     glow(ctx, 0, -8, 60, 'rgba(160,235,255,0.8)', 0.65);
     paintItemIcon(ctx, 'lens', 0, -6, 30);
   }
+  ctx.restore();
+  // the brass valve on its pipe, bubbles rising when it stands open
+  ctx.fillStyle = '#6e5a26';
+  ctx.fillRect(752, 300, 13, 224);
+  ctx.fillStyle = '#8a6a2e';
+  ctx.fillRect(752, 300, 5, 224);
+  ctx.fillStyle = '#5d4420';
+  ctx.fillRect(746, 336, 25, 10);
+  ctx.fillRect(746, 452, 25, 10);
+  ctx.save();
+  ctx.translate(758, 392);
+  ctx.rotate(state.flags.valveTurned ? 0.7 : 0.15);
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(0, 0, 27, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.lineWidth = 4.4;
+  for (let i = 0; i < 4; i += 1) {
+    const a = (i / 4) * Math.PI * 2 + 0.4;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(Math.cos(a) * 27, Math.sin(a) * 27);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#e8c877';
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  if (state.flags.valveTurned) {
+    ctx.strokeStyle = 'rgba(210,245,255,0.75)';
+    ctx.lineWidth = 1.7;
+    for (let i = 0; i < 10; i += 1) {
+      const bx = 758 + Math.sin(i * 2.7) * 16;
+      const by = 380 - ((t * 34 + i * 53) % 190);
+      ctx.beginPath();
+      ctx.arc(bx + Math.sin(t * 2.4 + i) * 3, by, 2 + (i % 4) * 0.9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+  // the sunken chest, lid swollen loose, a brave crab in residence
+  ctx.save();
+  ctx.translate(1005, 506);
+  ctx.fillStyle = 'rgba(20,40,50,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(0, 26, 66, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3d4a3a';
+  ctx.fillRect(-54, -6, 108, 32);
+  ctx.strokeStyle = '#22301f';
+  ctx.lineWidth = 2.4;
+  ctx.strokeRect(-54, -6, 108, 32);
+  ctx.fillStyle = '#c9a45c';
+  ctx.fillRect(-54, 6, 108, 5);
+  ctx.fillRect(-8, -6, 16, 32);
+  if (state.flags.gotCompass) {
+    ctx.save();
+    ctx.translate(-54, -6);
+    ctx.rotate(-0.85);
+    ctx.fillStyle = '#46543f';
+    ctx.beginPath();
+    ctx.ellipse(54, 0, 54, 16, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#141f2a';
+    ctx.fillRect(-48, -8, 96, 6);
+  } else {
+    ctx.fillStyle = '#46543f';
+    ctx.beginPath();
+    ctx.ellipse(0, -6, 54, 17, 0, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#c9a45c';
+    ctx.fillRect(-8, -22, 16, 16);
+    glow(ctx, 0, -14, 34, 'rgba(255,220,150,0.55)', 0.4);
+  }
+  ctx.fillStyle = '#e8c877';
+  ctx.beginPath();
+  ctx.arc(0, 4, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(930, 524);
+  ctx.fillStyle = '#c86a4a';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 11, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(-13, -5, 4.6, 0, Math.PI * 2);
+  ctx.arc(13, -5, 4.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#a34d3a';
+  ctx.lineWidth = 1.8;
+  for (let i = -1; i <= 1; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(i * 7 - 4, 4);
+    ctx.lineTo(i * 7 - 9, 9);
+    ctx.moveTo(i * 7 + 4, 4);
+    ctx.lineTo(i * 7 + 9, 9);
+    ctx.stroke();
+  }
+  ctx.fillStyle = '#23203a';
+  ctx.beginPath();
+  ctx.arc(-3.4, -3.4, 1.3, 0, Math.PI * 2);
+  ctx.arc(3.4, -3.4, 1.3, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
   // brass plaque
   ctx.fillStyle = '#8a6a2e';
@@ -1362,6 +2367,62 @@ function paintEnding(ctx, state, t, seed) {
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+  // thin night clouds drifting under the stars
+  for (let i = 0; i < 7; i += 1) {
+    const cx = rng() * W + Math.sin(t * 0.06 + i * 2) * 16;
+    const cy = 60 + rng() * 300;
+    ctx.globalAlpha = 0.05 + rng() * 0.05;
+    ellipse(ctx, cx, cy, 130 + rng() * 170, 8 + rng() * 9, '#aebfe0');
+    ellipse(ctx, cx + 44, cy + 8, 80 + rng() * 110, 5 + rng() * 6, '#8fa5cc');
+  }
+  ctx.globalAlpha = 1;
+  // night birds crossing the moonlight, wings slow and sure
+  ctx.strokeStyle = 'rgba(10,14,34,0.9)';
+  ctx.lineWidth = 2.6;
+  for (let i = 0; i < 3; i += 1) {
+    const bx = 860 + i * 86 + Math.sin(t * 0.3 + i * 2.4) * 9;
+    const by = 96 + i * 34 + Math.cos(t * 0.4 + i) * 5;
+    const flap = Math.sin(t * 2.6 + i * 1.9) * 4.4;
+    ctx.beginPath();
+    ctx.moveTo(bx - 15, by + flap);
+    ctx.quadraticCurveTo(bx - 6, by - 5, bx, by);
+    ctx.quadraticCurveTo(bx + 6, by - 5, bx + 15, by + flap);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(bx, by + 1, 4.4, 2.2, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(10,14,34,0.9)';
+    ctx.fill();
+  }
+  // one shooting star, on its long slow circuit
+  const shootPhase = (t * 0.055 + 0.55) % 1;
+  if (shootPhase < 0.3) {
+    const sx = 240 + shootPhase * 2100;
+    const sy = 52 + shootPhase * 330;
+    const tail = ctx.createLinearGradient(sx, sy, sx - 90, sy - 34);
+    tail.addColorStop(0, 'rgba(255,248,225,0.95)');
+    tail.addColorStop(1, 'rgba(255,248,225,0)');
+    ctx.globalAlpha = Math.min(1, (0.3 - shootPhase) * 5);
+    ctx.strokeStyle = tail;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(sx - 90, sy - 34);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  // a second, fainter constellation keeping the first one company
+  const cons2 = [[1010, 84], [1064, 118], [1122, 92], [1172, 128]];
+  ctx.strokeStyle = 'rgba(220,232,255,0.35)';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  cons2.forEach(([px, py], i) => (i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py)));
+  ctx.stroke();
+  for (const [px, py] of cons2) {
+    ctx.fillStyle = '#eef2ff';
+    ctx.beginPath();
+    ctx.arc(px, py, 1.9, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // a named constellation, joined the way Mira draws it
   const cons = [[300, 110], [370, 150], [430, 118], [500, 168], [560, 140]];
   ctx.strokeStyle = 'rgba(255,233,168,0.55)';
@@ -1416,6 +2477,52 @@ function paintEnding(ctx, state, t, seed) {
     ctx.lineTo(1080 + Math.cos(a) * 105, 432 + Math.sin(a) * 105);
     ctx.stroke();
   }
+  // the star bell, rung only for finished charts
+  ctx.fillStyle = '#241d33';
+  ctx.fillRect(131, 404, 13, 122);
+  ctx.fillStyle = '#332a47';
+  ctx.fillRect(106, 396, 64, 10);
+  ctx.save();
+  ctx.translate(138, 406);
+  ctx.rotate(Math.sin(t * 0.9) * 0.025);
+  const starBellG = ctx.createLinearGradient(-15, 0, 15, 0);
+  starBellG.addColorStop(0, '#8a6a2e');
+  starBellG.addColorStop(0.45, '#f2d488');
+  starBellG.addColorStop(1, '#7a5a26');
+  ctx.fillStyle = starBellG;
+  ctx.beginPath();
+  ctx.moveTo(-6, 4);
+  ctx.quadraticCurveTo(-14, 20, -16, 31);
+  ctx.lineTo(16, 31);
+  ctx.quadraticCurveTo(14, 20, 6, 4);
+  ctx.quadraticCurveTo(0, -1, -6, 4);
+  ctx.fill();
+  ctx.fillStyle = '#5d4420';
+  ctx.beginPath();
+  ctx.arc(0, 35, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#9a8256';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, 37);
+  ctx.quadraticCurveTo(2, 66, -1, 96);
+  ctx.stroke();
+  ctx.restore();
+  glow(ctx, 138, 428, 40, 'rgba(255,220,150,0.4)', 0.3);
+  // stone slabs and a rope coil, silhouettes in the starlight
+  ctx.fillStyle = '#241d33';
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(70 + i * 74, 540 + (i % 2) * 5, 32, 7.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#3d3358';
+  ctx.lineWidth = 3.4;
+  for (const rr of [14, 9.4, 5]) {
+    ctx.beginPath();
+    ctx.ellipse(356, 538, rr, rr * 0.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // telescope
   ctx.save();
   ctx.translate(250, 470);
@@ -1443,6 +2550,19 @@ function paintEnding(ctx, state, t, seed) {
   ctx.fill();
   ctx.restore();
   ctx.restore();
+  // a lantern set down by the drawing board, still burning
+  glow(ctx, 472, 518, 54, 'rgba(255,205,120,0.65)', 0.5);
+  ctx.fillStyle = '#1c1626';
+  rrect(ctx, 461, 500, 22, 32, 4);
+  ctx.fill();
+  ctx.fillStyle = '#ffd9a0';
+  rrect(ctx, 466, 506, 12, 19, 3);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(472, 500, 7, Math.PI, 0);
+  ctx.stroke();
   // drawing board with the finished chart
   ctx.save();
   ctx.translate(580, 478);
@@ -1479,6 +2599,12 @@ function paintEnding(ctx, state, t, seed) {
   ctx.arc(0, -6, 34, 0, Math.PI * 2);
   ctx.stroke();
   ctx.restore();
+  // the warden gull, flown up to inspect the finished work
+  ctx.fillStyle = '#241d33';
+  ctx.fillRect(1143, 392, 14, 64);
+  ctx.fillStyle = '#332a47';
+  ctx.fillRect(1134, 386, 32, 8);
+  paintWardenGull(ctx, 1150, 388, t, 1.08, -1);
   // the orrery, turning under the real sky
   glow(ctx, 960, 420, 190, 'rgba(255,205,120,0.55)', 0.5);
   paintOrrery(ctx, 960, 428, 1.05, t, state, true);
