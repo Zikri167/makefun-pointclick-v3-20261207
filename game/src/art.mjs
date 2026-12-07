@@ -274,6 +274,245 @@ export function paintMira(ctx, x, groundY, t, walking, facing) {
   ctx.restore();
 }
 
+// Nara, the tide-wright: the observatory's young keeper of hinges,
+// ropes and iron. A second living person in every scene she shares —
+// teal oilskin, rust-red cap over a short bob, tool belt with a wrench
+// in hand. Poses: 'talk' gestures mid-conversation, 'rope' keeps one
+// hand on the bell rope, 'point' aims an arm at the dials, and
+// 'celebrate' throws both arms skyward with a chart scroll in hand.
+// Feet at groundY; facing 1 looks right, -1 looks left.
+export function paintNara(ctx, x, groundY, t, facing, pose) {
+  const bob = Math.sin(t * 2.2 + 1.1) * 1.9;
+  const blink = ((t + 1.7) % 3.9) < 0.11;
+  const lean = pose === 'rope' ? 0.05 : pose === 'point' ? 0.03 : 0;
+  ctx.save();
+  ctx.translate(x, groundY - bob);
+  ctx.scale(facing, 1);
+  ctx.rotate(lean);
+  ellipse(ctx, 0, bob + 4, 42, 8.5, 'rgba(6,8,18,0.35)');
+  const ink = '#23203a';
+  ctx.lineCap = 'round';
+  // legs in rolled waders and boots
+  ctx.strokeStyle = '#2c3a44';
+  ctx.lineWidth = 14;
+  ctx.beginPath();
+  ctx.moveTo(-6, -76);
+  ctx.lineTo(-7, -34);
+  ctx.lineTo(-6, -5);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(10, -76);
+  ctx.lineTo(12, -34);
+  ctx.lineTo(13, -5);
+  ctx.stroke();
+  ctx.fillStyle = '#24303a';
+  ctx.fillRect(-14, -16, 15, 13);
+  ctx.fillRect(6, -16, 15, 13);
+  ctx.fillStyle = '#171f28';
+  ellipse(ctx, -4, -3, 13, 5.6, '#171f28');
+  ellipse(ctx, 15, -3, 13, 5.6, '#171f28');
+  // oilskin jacket: sea-teal, salt-faded at the shoulders
+  const jacket = ctx.createLinearGradient(0, -194, 0, -64);
+  jacket.addColorStop(0, '#3d9a92');
+  jacket.addColorStop(0.5, '#2b7a76');
+  jacket.addColorStop(1, '#1d5a5e');
+  ctx.fillStyle = jacket;
+  ctx.beginPath();
+  ctx.moveTo(-23, -194);
+  ctx.quadraticCurveTo(-32, -118, -35, -68);
+  ctx.quadraticCurveTo(0, -57, 35, -68);
+  ctx.quadraticCurveTo(32, -120, 23, -194);
+  ctx.quadraticCurveTo(0, -204, -23, -194);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(35,32,58,0.55)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  // storm flap, brass snaps and a patch of sailcloth
+  ctx.fillStyle = 'rgba(20,60,62,0.55)';
+  ctx.fillRect(-4, -192, 9, 118);
+  ctx.fillStyle = '#e8c877';
+  for (const yy of [-176, -152, -128]) {
+    ctx.beginPath();
+    ctx.arc(0, yy, 3.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#d9c9a3';
+  ctx.save();
+  ctx.translate(-20, -96);
+  ctx.rotate(0.14);
+  ctx.fillRect(-8, -7, 16, 14);
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(-8, -7, 16, 14);
+  ctx.restore();
+  // tool belt: hammer loop, oil can, coiled twine
+  ctx.fillStyle = '#4a2f18';
+  ctx.fillRect(-28, -122, 56, 9);
+  ctx.fillStyle = '#c9a45c';
+  ctx.fillRect(-4, -122, 9, 9);
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(-19, -108, 5, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#b03a3a';
+  rrect(ctx, 14, -114, 10, 13, 3);
+  ctx.fill();
+  ctx.fillStyle = '#7a2828';
+  ctx.fillRect(17, -118, 4, 5);
+  // arms by pose: the far arm rests (or joins the celebration), the
+  // near arm does the talking
+  ctx.strokeStyle = '#226663';
+  ctx.lineWidth = 12.5;
+  ctx.beginPath();
+  ctx.moveTo(-19, -186);
+  if (pose === 'celebrate') {
+    ctx.quadraticCurveTo(-38, -202, -44, -232 + Math.sin(t * 3.4 + 1) * 3);
+  } else {
+    ctx.quadraticCurveTo(-32, -148, -27, -114);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#e8b07e';
+  ctx.beginPath();
+  ctx.arc(pose === 'celebrate' ? -44 : -27, pose === 'celebrate' ? -234 + Math.sin(t * 3.4 + 1) * 3 : -110, 6.6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#31958d';
+  ctx.lineWidth = 13;
+  ctx.beginPath();
+  ctx.moveTo(19, -186);
+  if (pose === 'celebrate') {
+    ctx.quadraticCurveTo(40, -210, 50, -248 + Math.sin(t * 3.4) * 3);
+  } else if (pose === 'point') {
+    ctx.quadraticCurveTo(42, -178, 58, -168 + Math.sin(t * 2.4) * 2);
+  } else if (pose === 'rope') {
+    ctx.quadraticCurveTo(40, -172, 50, -146);
+  } else {
+    ctx.quadraticCurveTo(36, -160, 32, -134 + Math.sin(t * 2.8) * 4);
+  }
+  ctx.stroke();
+  const hand = pose === 'celebrate' ? [51, -250 + Math.sin(t * 3.4) * 3]
+    : pose === 'point' ? [60, -168 + Math.sin(t * 2.4) * 2]
+    : pose === 'rope' ? [51, -144] : [32, -130 + Math.sin(t * 2.8) * 4];
+  ctx.fillStyle = '#f2c79b';
+  ctx.beginPath();
+  ctx.arc(hand[0], hand[1], 7, 0, Math.PI * 2);
+  ctx.fill();
+  if (pose === 'celebrate') {
+    // the finished chart scroll, waved high at the sky
+    ctx.save();
+    ctx.translate(hand[0], hand[1]);
+    ctx.rotate(-0.55 + Math.sin(t * 3.4) * 0.08);
+    ctx.fillStyle = '#e9dcc0';
+    rrect(ctx, -6.5, -46, 13, 50, 6);
+    ctx.fill();
+    ctx.fillStyle = '#b03a3a';
+    ctx.fillRect(-6.5, -16, 13, 6);
+    ctx.strokeStyle = '#8a6a3a';
+    ctx.lineWidth = 1.6;
+    rrect(ctx, -6.5, -46, 13, 50, 6);
+    ctx.stroke();
+    ctx.restore();
+  } else {
+    // her wrench, never far from her hand
+    ctx.save();
+    ctx.translate(hand[0], hand[1]);
+    ctx.rotate(pose === 'point' ? 1.25 : 0.5);
+    ctx.strokeStyle = '#aeb9c4';
+    ctx.lineWidth = 4.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -19);
+    ctx.stroke();
+    ctx.strokeStyle = '#8d9aa8';
+    ctx.lineWidth = 3.6;
+    ctx.beginPath();
+    ctx.arc(0, -23, 5.4, Math.PI * 0.35, Math.PI * 1.65);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // head: young, bright, three-quarter like Mira's
+  const skin = ctx.createRadialGradient(4, -238, 6, 0, -232, 34);
+  skin.addColorStop(0, '#ffdcb2');
+  skin.addColorStop(1, '#e8a06a');
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.ellipse(0, -232, 26, 30, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(35,32,58,0.4)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // short bob under a rust-red tide-wright's cap
+  ctx.fillStyle = '#26314a';
+  ctx.beginPath();
+  ctx.moveTo(-25, -244);
+  ctx.quadraticCurveTo(-29, -218, -23, -204);
+  ctx.quadraticCurveTo(-16, -216, -17, -240);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(24, -246);
+  ctx.quadraticCurveTo(28, -224, 22, -208);
+  ctx.quadraticCurveTo(17, -222, 17, -242);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#b8543a';
+  ctx.beginPath();
+  ctx.ellipse(-1, -254, 27, 14, -0.06, Math.PI * 0.98, Math.PI * 2.02);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(19, -248, 13, 4.4, 0.18, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#8f3e2a';
+  ctx.beginPath();
+  ctx.arc(-1, -267, 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  // face: quick grin, freckles from a life outdoors
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(3, -243);
+  ctx.quadraticCurveTo(10, -246, 16, -243);
+  ctx.stroke();
+  if (blink) {
+    ctx.beginPath();
+    ctx.moveTo(5, -235);
+    ctx.quadraticCurveTo(10, -233, 15, -235);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = ink;
+    ctx.beginPath();
+    ctx.ellipse(10, -236, 3.1, 4.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fff6e8';
+    ctx.beginPath();
+    ctx.arc(11.2, -237.6, 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#9a4632';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(5, -219);
+  ctx.quadraticCurveTo(12, -213, 19, -220);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(154,90,60,0.65)';
+  for (const [fx, fy] of [[14, -226], [18, -228], [11, -224]]) {
+    ctx.beginPath();
+    ctx.arc(fx, fy, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 0.3;
+  ellipse(ctx, 18, -224, 5.6, 3.8, '#e07a5f');
+  ctx.globalAlpha = 1;
+  // a pencil tucked behind her ear, ready for tide tables
+  ctx.strokeStyle = '#e8c877';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-20, -240);
+  ctx.lineTo(-13, -252);
+  ctx.stroke();
+  ctx.restore();
+}
+
 // The warden gull: the observatory's second resident, big enough to
 // argue with. Perched, feathered, and visibly alive — head tilts, wing
 // settles, crest bobs. Feet at (x, y); flip faces it left.
@@ -452,23 +691,34 @@ export function paintEchoFigure(ctx, x, groundY, t) {
   ctx.moveTo(-20, -150);
   ctx.quadraticCurveTo(2, -132, 22, -104);
   ctx.stroke();
-  // arms: one raised in greeting, one resting
-  ctx.strokeStyle = 'rgba(215,238,255,0.75)';
+  // arms: one stretched out in a clear pointing gesture toward the
+  // dawn dials across the room, the other resting at her side — she
+  // directs, she does not merely hover
+  ctx.strokeStyle = 'rgba(215,238,255,0.8)';
   ctx.lineWidth = 9;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(15, -178);
-  ctx.quadraticCurveTo(34, -162, 38, -140 + Math.sin(t * 1.1) * 2.4);
-  ctx.stroke();
-  ctx.beginPath();
   ctx.moveTo(-15, -178);
-  ctx.quadraticCurveTo(-30, -150, -26, -122);
+  ctx.quadraticCurveTo(-42, -166, -62, -146 + Math.sin(t * 1.1) * 2);
   ctx.stroke();
-  ctx.fillStyle = 'rgba(240,250,255,0.85)';
   ctx.beginPath();
-  ctx.arc(38, -138 + Math.sin(t * 1.1) * 2.4, 5.4, 0, Math.PI * 2);
-  ctx.arc(-26, -120, 5.4, 0, Math.PI * 2);
+  ctx.moveTo(15, -178);
+  ctx.quadraticCurveTo(30, -150, 27, -122);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(240,250,255,0.9)';
+  ctx.beginPath();
+  ctx.arc(-64, -144 + Math.sin(t * 1.1) * 2, 5.6, 0, Math.PI * 2);
+  ctx.arc(27, -120, 5.4, 0, Math.PI * 2);
   ctx.fill();
+  // a short ray of light from her pointing hand toward the dials
+  ctx.strokeStyle = 'rgba(200,232,255,0.4)';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([5, 7]);
+  ctx.beginPath();
+  ctx.moveTo(-68, -142 + Math.sin(t * 1.1) * 2);
+  ctx.lineTo(-120, -122);
+  ctx.stroke();
+  ctx.setLineDash([]);
   // head: pale, kind, unmistakably a person
   const face = ctx.createRadialGradient(3, -224, 4, 0, -218, 30);
   face.addColorStop(0, 'rgba(248,253,255,0.95)');
@@ -611,6 +861,89 @@ export function paintPortrait(ctx, x, y, r, t, speaker) {
       ctx.lineTo(x + i * r * 0.42, y + r);
       ctx.stroke();
     }
+  } else if (speaker.startsWith('Nara')) {
+    const bg = ctx.createLinearGradient(x, y - r, x, y + r);
+    bg.addColorStop(0, '#2e6a72');
+    bg.addColorStop(1, '#17323e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    const skin = ctx.createRadialGradient(x + r * 0.15, y - r * 0.1, 4, x, y, r * 0.95);
+    skin.addColorStop(0, '#ffdcb2');
+    skin.addColorStop(1, '#e8a06a');
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.ellipse(x, y + r * 0.08, r * 0.54, r * 0.66, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#26314a';
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.56, y - r * 0.34);
+    ctx.quadraticCurveTo(x - r * 0.64, y + r * 0.22, x - r * 0.48, y + r * 0.42);
+    ctx.quadraticCurveTo(x - r * 0.36, y + r * 0.05, x - r * 0.38, y - r * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x + r * 0.54, y - r * 0.36);
+    ctx.quadraticCurveTo(x + r * 0.62, y + r * 0.14, x + r * 0.47, y + r * 0.34);
+    ctx.quadraticCurveTo(x + r * 0.37, y, x + r * 0.38, y - r * 0.3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#b8543a';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.02, y - r * 0.52, r * 0.6, r * 0.32, -0.05, Math.PI * 0.95, Math.PI * 2.05);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(x + r * 0.44, y - r * 0.38, r * 0.3, r * 0.1, 0.18, 0, Math.PI * 2);
+    ctx.fill();
+    const blink = ((t + 1.7) % 3.9) < 0.11;
+    ctx.strokeStyle = '#23203a';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.3, y - r * 0.2);
+    ctx.quadraticCurveTo(x - r * 0.18, y - r * 0.26, x - r * 0.06, y - r * 0.2);
+    ctx.moveTo(x + r * 0.08, y - r * 0.2);
+    ctx.quadraticCurveTo(x + r * 0.2, y - r * 0.26, x + r * 0.32, y - r * 0.2);
+    ctx.stroke();
+    if (blink) {
+      ctx.beginPath();
+      ctx.moveTo(x - r * 0.28, y - r * 0.06);
+      ctx.lineTo(x - r * 0.08, y - r * 0.06);
+      ctx.moveTo(x + r * 0.1, y - r * 0.06);
+      ctx.lineTo(x + r * 0.3, y - r * 0.06);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#23203a';
+      ctx.beginPath();
+      ctx.ellipse(x - r * 0.18, y - r * 0.06, r * 0.06, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.ellipse(x + r * 0.2, y - r * 0.06, r * 0.06, r * 0.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff6e8';
+      ctx.beginPath();
+      ctx.arc(x - r * 0.16, y - r * 0.09, r * 0.025, 0, Math.PI * 2);
+      ctx.arc(x + r * 0.22, y - r * 0.09, r * 0.025, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = '#9a4632';
+    ctx.lineWidth = 2.7;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.14, y + r * 0.3);
+    ctx.quadraticCurveTo(x + r * 0.02, y + r * 0.43, x + r * 0.18, y + r * 0.29);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(154,90,60,0.7)';
+    for (const [fx, fy] of [[0.26, 0.16], [0.34, 0.12], [0.2, 0.2]]) {
+      ctx.beginPath();
+      ctx.arc(x + r * fx, y + r * fy, r * 0.028, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#2b7a76';
+    ctx.beginPath();
+    ctx.ellipse(x, y + r * 0.94, r * 0.64, r * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e8c877';
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.46, y - r * 0.28);
+    ctx.lineTo(x - r * 0.3, y - r * 0.48);
+    ctx.stroke();
   } else {
     const bg = ctx.createLinearGradient(x, y - r, x, y + r);
     bg.addColorStop(0, '#7a4a63');
@@ -1067,17 +1400,20 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.closePath();
   ctx.fill();
   ctx.restore();
-  // distant gulls heading home across the ember band
+  // distant gulls heading home across the ember band, in a loose V
   ctx.strokeStyle = 'rgba(36,29,61,0.75)';
   ctx.lineWidth = 2.2;
-  for (let i = 0; i < 4; i += 1) {
-    const gx = 180 + i * 120 + Math.sin(t * 0.4 + i * 2) * 7;
-    const gy = 120 + (i % 3) * 26;
+  for (let i = 0; i < 9; i += 1) {
+    const rank = Math.ceil(i / 2);
+    const side = i === 0 ? 0 : (i % 2 ? -1 : 1);
+    const gx = 430 + side * rank * 46 + Math.sin(t * 0.4 + i * 2) * 6;
+    const gy = 96 + rank * 15 + Math.cos(t * 0.5 + i) * 3;
     const flap = Math.sin(t * 3.2 + i * 1.7) * 3;
+    const s = 1 - rank * 0.07;
     ctx.beginPath();
-    ctx.moveTo(gx - 11, gy + flap);
-    ctx.quadraticCurveTo(gx - 4, gy - 4, gx, gy);
-    ctx.quadraticCurveTo(gx + 4, gy - 4, gx + 11, gy + flap);
+    ctx.moveTo(gx - 11 * s, gy + flap);
+    ctx.quadraticCurveTo(gx - 4 * s, gy - 4 * s, gx, gy);
+    ctx.quadraticCurveTo(gx + 4 * s, gy - 4 * s, gx + 11 * s, gy + flap);
     ctx.stroke();
   }
   // wet terrace sand and stone
@@ -1137,10 +1473,10 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.arc(126, 512, 13, Math.PI, 0);
   ctx.stroke();
   ctx.strokeStyle = '#b59a6a';
-  ctx.lineWidth = 4;
-  for (const rr of [17, 12, 7]) {
+  ctx.lineWidth = 3.6;
+  for (const rr of [13, 8.6, 4.6]) {
     ctx.beginPath();
-    ctx.ellipse(378, 532, rr, rr * 0.42, 0, 0, Math.PI * 2);
+    ctx.ellipse(336, 540, rr, rr * 0.42, 0, 0, Math.PI * 2);
     ctx.stroke();
   }
   // shells and a starfish left by the tide
@@ -1175,14 +1511,14 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.arc(0, 0, 3.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
-  // tidal pool holding the dusk
-  const pool = ctx.createLinearGradient(660, 505, 880, 560);
+  // tidal pool holding the dusk, ringed with wet stones
+  const pool = ctx.createLinearGradient(620, 505, 820, 560);
   pool.addColorStop(0, '#e8906a');
   pool.addColorStop(0.5, '#7a5a7e');
   pool.addColorStop(1, '#2e4a66');
   ctx.fillStyle = pool;
   ctx.beginPath();
-  ctx.ellipse(770, 532, 115, 24, 0, 0, Math.PI * 2);
+  ctx.ellipse(720, 532, 102, 23, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,220,170,0.35)';
   ctx.lineWidth = 2;
@@ -1190,9 +1526,15 @@ function paintTerrace(ctx, state, t, seed) {
   for (let i = 0; i < 12; i += 1) {
     ctx.globalAlpha = 0.25 + rng() * 0.4;
     ctx.fillStyle = '#ffe2b0';
-    ctx.fillRect(700 + rng() * 140, 522 + rng() * 18, 6 + rng() * 16, 1.4);
+    ctx.fillRect(650 + rng() * 130, 522 + rng() * 18, 6 + rng() * 16, 1.4);
   }
   ctx.globalAlpha = 1;
+  ctx.fillStyle = '#4c3f45';
+  for (const [px, py, pr] of [[626, 524, 13], [648, 544, 10], [806, 522, 12], [790, 546, 9], [700, 552, 8]]) {
+    ctx.beginPath();
+    ctx.ellipse(px, py, pr, pr * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // the glass dome, cracked, on its stone drum
   ctx.fillStyle = '#3d3348';
   ctx.fillRect(920, 330, 360, 215);
@@ -1437,11 +1779,34 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.fillRect(412, 482, 44, 9);
   ctx.fillStyle = '#2e5a6e';
   ctx.fillRect(416, 473, 38, 9);
-  // toolbox
-  if (!state.flags.gotCrank) {
-    ctx.fillStyle = '#7a3a2c';
-    rrect(ctx, 152, 478, 116, 62, 8);
+  // Nara's toolbox: shut until the crank is taken, then left open
+  // with her spare washers showing — it stays on the terrace either way
+  ctx.fillStyle = '#7a3a2c';
+  rrect(ctx, 152, 478, 116, 62, 8);
+  ctx.fill();
+  ctx.strokeStyle = '#4a241c';
+  ctx.lineWidth = 2.4;
+  rrect(ctx, 152, 478, 116, 62, 8);
+  ctx.stroke();
+  if (state.flags.gotCrank) {
+    ctx.fillStyle = '#93503c';
+    ctx.save();
+    ctx.translate(152, 478);
+    ctx.rotate(-0.62);
+    rrect(ctx, 0, -18, 116, 20, 8);
     ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#3d1f18';
+    rrect(ctx, 160, 484, 100, 14, 5);
+    ctx.fill();
+    ctx.strokeStyle = '#c9a45c';
+    ctx.lineWidth = 2.6;
+    for (const wx of [182, 208, 234]) {
+      ctx.beginPath();
+      ctx.arc(wx, 491, 5.4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  } else {
     ctx.fillStyle = '#93503c';
     rrect(ctx, 152, 478, 116, 20, 8);
     ctx.fill();
@@ -1453,6 +1818,24 @@ function paintTerrace(ctx, state, t, seed) {
     ctx.fillStyle = '#c9a45c';
     ctx.fillRect(200, 492, 20, 16);
   }
+  // a bundle of chart scrolls tied with twine, waiting on the bench
+  ctx.save();
+  ctx.translate(452, 486);
+  ctx.rotate(-0.08);
+  for (let i = 0; i < 3; i += 1) {
+    ctx.fillStyle = i % 2 ? '#e9dcc0' : '#dcc9a3';
+    rrect(ctx, -30, -6 + i * 7, 62, 6.4, 3.2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#8a6a3a';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-4, -8);
+  ctx.lineTo(-4, 16);
+  ctx.moveTo(12, -8);
+  ctx.lineTo(12, 16);
+  ctx.stroke();
+  ctx.restore();
   // the warden gull on its post, with a fish bucket it pretends not to guard
   ctx.fillStyle = '#4a3a30';
   ctx.fillRect(327, 392, 15, 122);
@@ -1478,6 +1861,112 @@ function paintTerrace(ctx, state, t, seed) {
   ctx.lineTo(310, 499);
   ctx.closePath();
   ctx.fill();
+  // Nara's vice bench by the bell gallows: the tide-wright's station,
+  // oil can at the ready and a second lantern burning
+  ctx.fillStyle = '#4a3220';
+  ctx.fillRect(792, 516, 58, 10);
+  ctx.fillRect(798, 526, 10, 22);
+  ctx.fillRect(834, 526, 10, 22);
+  ctx.fillStyle = '#3d4652';
+  rrect(ctx, 806, 500, 22, 17, 3);
+  ctx.fill();
+  ctx.fillStyle = '#5d6a76';
+  ctx.fillRect(824, 504, 12, 5);
+  ctx.strokeStyle = '#8d9aa8';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(836, 499);
+  ctx.lineTo(836, 512);
+  ctx.stroke();
+  if (state.flags.crankOiled && !state.flags.doorOpen) paintItemIcon(ctx, 'crankOiled', 817, 492, 30);
+  ctx.fillStyle = '#b03a3a';
+  rrect(ctx, 842, 502, 11, 15, 3);
+  ctx.fill();
+  ctx.fillStyle = '#7a2828';
+  ctx.fillRect(845, 497, 4, 6);
+  // Nara herself, standing with Mira in the dusk: talking her through
+  // the storm, or braced on the bell rope while Mira works the winch
+  const naraBracing = state.flags.crankOiled && !state.flags.doorOpen;
+  paintNara(ctx, 860, 540, t, naraBracing ? 1 : -1, naraBracing ? 'rope' : 'talk');
+  // a worked foreground, layered like a harbour edge: a plank dock
+  // platform under the crates, a barrel by the gull post, a big
+  // lantern burning on the crate stack, bucket and rope by the bench
+  ctx.fillStyle = '#4a3626';
+  ctx.beginPath();
+  ctx.moveTo(18, 506);
+  ctx.lineTo(316, 506);
+  ctx.lineTo(330, 524);
+  ctx.lineTo(32, 524);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#3d2c20';
+  ctx.fillRect(32, 524, 298, 22);
+  ctx.strokeStyle = 'rgba(16,10,6,0.6)';
+  ctx.lineWidth = 2.2;
+  for (let i = 0; i < 7; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(48 + i * 42, 524);
+    ctx.lineTo(48 + i * 42, 546);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(32, 535);
+  ctx.lineTo(330, 535);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,220,180,0.18)';
+  ctx.beginPath();
+  ctx.moveTo(18, 506);
+  ctx.lineTo(316, 506);
+  ctx.stroke();
+  ctx.fillStyle = '#5d4226';
+  ctx.beginPath();
+  ctx.moveTo(362, 492);
+  ctx.lineTo(404, 492);
+  ctx.lineTo(399, 532);
+  ctx.lineTo(367, 532);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3d2a16';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(364, 505);
+  ctx.lineTo(402, 505);
+  ctx.moveTo(366, 520);
+  ctx.lineTo(400, 520);
+  ctx.stroke();
+  ctx.fillStyle = '#2e5a6e';
+  ctx.fillRect(368, 481, 30, 11);
+  glow(ctx, 76, 440, 58, 'rgba(255,205,120,0.7)', 0.55);
+  ctx.fillStyle = '#241a12';
+  rrect(ctx, 64, 422, 25, 38, 5);
+  ctx.fill();
+  ctx.fillStyle = '#ffd9a0';
+  rrect(ctx, 70, 429, 13, 22, 3);
+  ctx.fill();
+  ctx.strokeStyle = '#c9a45c';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(76, 422, 8, Math.PI, 0);
+  ctx.stroke();
+  ctx.fillStyle = '#7d8a96';
+  ctx.beginPath();
+  ctx.moveTo(656, 514);
+  ctx.lineTo(686, 514);
+  ctx.lineTo(682, 538);
+  ctx.lineTo(660, 538);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#bfeaf5';
+  ctx.beginPath();
+  ctx.ellipse(671, 514, 14, 3.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#b59a6a';
+  ctx.lineWidth = 4.2;
+  for (const rr of [18, 12.4, 7]) {
+    ctx.beginPath();
+    ctx.ellipse(592, 534, rr, rr * 0.42, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   // foreground rocks
   ctx.fillStyle = '#1d1828';
   ctx.beginPath();
@@ -1808,6 +2297,16 @@ function paintMapRoom(ctx, state, t, seed) {
   // the Keeper's Echo herself, stepped half out of the glass to stand
   // in the room and be spoken with
   paintEchoFigure(ctx, 1100, 548, t);
+  // Nara, followed Mira in: she stands by the dial console pointing
+  // out the dawn order, oil can set down at her feet — three people
+  // in the room, each with a job
+  paintNara(ctx, 442, 548, t, 1, state.flags.chartPlaced && !state.flags.dialsSolved ? 'point' : 'talk');
+  ctx.fillStyle = '#b03a3a';
+  rrect(ctx, 478, 530, 11, 15, 3);
+  ctx.fill();
+  ctx.fillStyle = '#7a2828';
+  ctx.fillRect(481, 525, 4, 6);
+  glow(ctx, 404, 520, 40, 'rgba(255,205,120,0.45)', 0.4);
   // terrace door, far left
   ctx.fillStyle = '#33231a';
   rrect(ctx, 34, 306, 84, 214, 10);
@@ -2605,6 +3104,16 @@ function paintEnding(ctx, state, t, seed) {
   ctx.fillStyle = '#332a47';
   ctx.fillRect(1134, 386, 32, 8);
   paintWardenGull(ctx, 1150, 388, t, 1.08, -1);
+  // Nara beside the orrery, chart scroll waved at the sky: the
+  // celebration is three friends together, not one figure alone
+  paintNara(ctx, 810, 540, t, -1, state.finished ? 'celebrate' : 'talk');
+  if (state.finished) {
+    for (let i = 0; i < 14; i += 1) {
+      const sx = 560 + ((i * 67) % 340);
+      const sy = 250 + ((i * 41) % 130) + Math.sin(t * 1.6 + i * 1.9) * 5;
+      sparkle(ctx, sx, sy, t, i * 1.31);
+    }
+  }
   // the orrery, turning under the real sky
   glow(ctx, 960, 420, 190, 'rgba(255,205,120,0.55)', 0.5);
   paintOrrery(ctx, 960, 428, 1.05, t, state, true);

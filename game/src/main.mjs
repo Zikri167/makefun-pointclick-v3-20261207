@@ -43,37 +43,48 @@ function stageShot(name) {
   if (name === 'cover') {
     Object.assign(state.flags, {
       gotCrank: true, gotChart: true, gotOil: true, gotShell: true,
-      readBarometer: true, bellRung: true,
+      readBarometer: true, bellRung: true, naraMet: true,
     });
     state.inv = ['crank', 'chart', 'oil', 'shell'];
-    miraX = targetX = 655;
+    miraX = targetX = 640;
     facing = 1;
     state.dialogue = {
-      speaker: 'Mira',
-      text: 'Low tide, and the observatory is mine to read — if the dome lets me in. First: a way through that door.',
+      speaker: 'Nara, the tide-wright',
+      partner: 'Mira',
+      text: '“Storm by midnight, Mira — the barometer’s falling fast. You chart the stars, I’ll keep this dome honest.” “Then we work fast, Nara. Winch first.”',
+      bubbles: [
+        { who: 'nara', text: 'Storm by midnight, Mira!' },
+        { who: 'mira', text: 'Then we work fast, Nara.' },
+      ],
       choices: null,
     };
-    forcedLabels = ['barometer', 'gull', 'bellRope', 'winch', 'domeDoor'];
+    forcedLabels = ['barometer', 'toolbox', 'gull', 'nara', 'bellRope', 'winch', 'domeDoor'];
   } else if (name === 'map') {
     state.scene = 'map';
     Object.assign(state.flags, {
       gotCrank: true, gotChart: true, gotOil: true, crankOiled: true,
+      naraOiled: true, naraBraced: true, naraJoined: true,
       doorOpen: true, chartPlaced: true, gotArm: true, gotOpener: true,
       gotShell: true, gotFeather: true, gotInk: true,
     });
     state.inv = ['arm', 'opener', 'ink', 'feather'];
-    miraX = targetX = 470;
+    miraX = targetX = 560;
     facing = 1;
     state.dialogue = {
       speaker: 'The Keeper’s Echo',
-      text: 'You have the cartographer’s hands. Ask, and the glass will answer once.',
+      partner: 'Nara, the tide-wright',
+      text: '“You have the cartographer’s hands — and the tide-wright at your shoulder. Ask, both of you.” The Echo points at the dawn dials. “She’s pointing true, Mira. Amber first.”',
+      bubbles: [
+        { who: 'echo', text: 'Ask, both of you.' },
+        { who: 'nara', text: 'She’s pointing at the dials!' },
+      ],
       choices: [
         { id: 'askDials', label: 'Ask about the dials' },
         { id: 'askLens', label: 'Ask about the lens' },
         { id: 'askLeave', label: 'Step away' },
       ],
     };
-    forcedLabels = ['chartTable', 'orrery', 'globe', 'echo', 'dialTeal'];
+    forcedLabels = ['chartTable', 'nara', 'orrery', 'dialTeal', 'globe', 'echo'];
   } else if (name === 'corridor') {
     state.scene = 'corridor';
     Object.assign(state.flags, {
@@ -87,7 +98,8 @@ function stageShot(name) {
     facing = 1;
     state.dialogue = {
       speaker: 'Mira',
-      text: 'The sea is on the other side of a finger’s width of glass. And there — the clam the keeper spoke of.',
+      text: 'The sea is on the other side of a finger’s width of glass. Nara’s keeping the lamplight above — and there, the clam the keeper spoke of.',
+      bubbles: [{ who: 'mira', text: 'There — the keeper’s clam.' }],
       choices: null,
     };
     forcedLabels = ['clam', 'valve', 'chest', 'plaque', 'porthole'];
@@ -102,14 +114,20 @@ function stageShot(name) {
     });
     state.inv = ['kelp', 'ink', 'feather', 'compass'];
     state.finished = true;
-    miraX = targetX = 700;
-    facing = -1;
+    state.flags.naraCelebrated = true;
+    miraX = targetX = 640;
+    facing = 1;
     state.dialogue = {
       speaker: 'Mira',
-      text: 'There. Every star in its place, every tide accounted for. The observatory can be read again — and so can the sky.',
+      partner: 'Nara, the tide-wright',
+      text: '“There — the last star inked. Objective complete, Nara: the chart is finished.” “And the orrery turns with the real sky! The stars are readable again. We did it!”',
+      bubbles: [
+        { who: 'mira', text: 'Objective complete, Nara!' },
+        { who: 'nara', text: 'We did it — chart finished!' },
+      ],
       choices: null,
     };
-    forcedLabels = ['starBell', 'telescope', 'drawingBoard', 'nightOrrery', 'gullEnd'];
+    forcedLabels = ['starBell', 'telescope', 'drawingBoard', 'naraEnd', 'nightOrrery', 'gullEnd'];
   }
 }
 if (shotName) stageShot(shotName);
@@ -245,8 +263,13 @@ function restart() {
   pendingHotspot = null;
   winShown = false;
   state.dialogue = {
-    speaker: 'Mira',
-    text: 'Low tide. The observatory is mine to read — if the dome lets me in.',
+    speaker: 'Nara, the tide-wright',
+    partner: 'Mira',
+    text: '“Low tide, Mira. The dome’s yours to read — my iron will get us in.” “Then let’s begin, Nara. Click to walk; click things that glitter.”',
+    bubbles: [
+      { who: 'nara', text: 'Low tide, Mira. Let’s begin.' },
+      { who: 'mira', text: 'Together, Nara.' },
+    ],
     choices: null,
   };
   announce();
@@ -259,7 +282,9 @@ function onClick(x, y) {
   for (const b of BUTTONS) {
     if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
       if (b.id === 'hint') {
-        state.dialogue = { speaker: 'Mira', text: hintFor(state), choices: null };
+        state.dialogue = state.scene === 'corridor'
+          ? { speaker: 'Mira', text: hintFor(state), choices: null }
+          : { speaker: 'Nara, the tide-wright', partner: 'Mira', text: hintFor(state), choices: null };
         playEvents(['click']);
       } else if (b.id === 'sound') {
         soundOn = !soundOn;
@@ -353,7 +378,9 @@ window.addEventListener('keydown', (event) => {
       }
     }
   } else if (key === 'h') {
-    state.dialogue = { speaker: 'Mira', text: hintFor(state), choices: null };
+    state.dialogue = state.scene === 'corridor'
+      ? { speaker: 'Mira', text: hintFor(state), choices: null }
+      : { speaker: 'Nara, the tide-wright', partner: 'Mira', text: hintFor(state), choices: null };
     announce();
   } else if (key === 'm') {
     soundOn = !soundOn;
@@ -439,6 +466,21 @@ function drawHud(t) {
     ctx.textAlign = 'center';
     ctx.fillText(b.id === 'sound' ? (soundOn ? 'Sound ♪' : 'Muted') : b.label, b.x + b.w / 2, b.y + 16);
   }
+  // victory ribbon: once the chart is done, a slim gold banner under
+  // the objective bar says so plainly, without covering the scene
+  if (state.finished) {
+    ctx.fillStyle = 'rgba(201,164,92,0.92)';
+    rrect(ctx, 290, 54, 700, 30, 15);
+    ctx.fill();
+    ctx.strokeStyle = '#ffe9a8';
+    ctx.lineWidth = 1.6;
+    rrect(ctx, 290, 54, 700, 30, 15);
+    ctx.stroke();
+    ctx.font = `700 16px ${SERIF}`;
+    ctx.fillStyle = '#2c1f10';
+    ctx.textAlign = 'center';
+    ctx.fillText('✦ Objective complete — chart finished · orrery turning · stars readable ✦', W / 2, 70);
+  }
   // inventory strip: tooled leather and brass
   const leather = ctx.createLinearGradient(0, 636, 0, H);
   leather.addColorStop(0, '#5d3a1e');
@@ -496,14 +538,18 @@ function drawHud(t) {
     rrect(ctx, 14, 544, W - 28, 88, 14);
     ctx.stroke();
     paintPortrait(ctx, 76, 588, 37, t, d.speaker);
+    // a conversation carries both faces: the partner listens in a
+    // smaller portrait tucked against the speaker's
+    if (d.partner) paintPortrait(ctx, 120, 612, 19, t, d.partner);
     ctx.textAlign = 'left';
     ctx.font = `700 18px ${SERIF}`;
     ctx.fillStyle = '#e8c877';
-    ctx.fillText(d.speaker, 130, 564);
-    ctx.font = `18px ${SERIF}`;
+    ctx.fillText(d.partner ? `${d.speaker}  ·  with ${d.partner.split(',')[0]}` : d.speaker, 130, 564);
+    ctx.font = `17px ${SERIF}`;
     ctx.fillStyle = '#f6ecd4';
-    const lines = wrapText(d.text, d.choices ? 640 : 1090, `18px ${SERIF}`);
-    lines.slice(0, 2).forEach((line, i) => ctx.fillText(line, 130, 588 + i * 22));
+    const textX = d.partner ? 148 : 130;
+    const lines = wrapText(d.text, d.choices ? 612 : 1062, `17px ${SERIF}`);
+    lines.slice(0, 3).forEach((line, i) => ctx.fillText(line, textX, 586 + i * 20));
     if (d.choices) {
       for (const c of choiceRects()) {
         const hot = mouse.x >= c.x && mouse.x <= c.x + c.w && mouse.y >= c.y && mouse.y <= c.y + c.h;
@@ -539,11 +585,11 @@ function drawHud(t) {
     ctx.textAlign = 'center';
     ctx.font = `700 34px ${SERIF}`;
     ctx.fillStyle = '#ffe9a8';
-    ctx.fillText('✦ The Chart Is Complete ✦', W / 2, 300);
+    ctx.fillText('✦ Objective Complete ✦', W / 2, 300);
     ctx.font = `18px ${SERIF}`;
     ctx.fillStyle = '#f6ecd4';
     const lines = wrapText(
-      'The orrery turns in time with the sky, the lens drinks the starlight, and Mira’s chart holds every star the tide tried to take. The Sunken Observatory can be read again.',
+      'The chart is finished, the orrery turns in time with the sky, and the stars are readable again. Mira, Nara and the warden kept the Sunken Observatory — together.',
       520, `18px ${SERIF}`,
     );
     lines.forEach((line, i) => ctx.fillText(line, W / 2, 344 + i * 25));
@@ -592,8 +638,57 @@ function draw(t) {
       if (!labelled.includes(h) && Math.abs(h.x + h.w / 2 - miraX) < 340) labelled.push(h);
     }
   }
-  for (const h of labelled.slice(0, 5)) {
-    drawLabel(h.x + h.w / 2, h.y - 34, state.selected ? `${ITEMS[state.selected].name} → ${h.label}` : h.label);
+  // speech bubbles over the speakers' heads: a conversation between
+  // two people standing in the scene, visible at a glance
+  const bubbleAnchors = {
+    mira: { x: miraX, y: groundY - 296 },
+    nara: state.scene === 'map' ? { x: 442, y: 252 }
+      : state.scene === 'ending' ? { x: 810, y: 232 } : { x: 860, y: 230 },
+    echo: { x: 1085, y: 216 },
+  };
+  for (const b of state.dialogue?.bubbles ?? []) {
+    const a = bubbleAnchors[b.who];
+    if (!a) continue;
+    ctx.font = `600 14.5px ${SERIF}`;
+    const blines = wrapText(b.text, 168, `600 14.5px ${SERIF}`).slice(0, 2);
+    const bw = Math.max(...blines.map((l) => ctx.measureText(l).width)) + 26;
+    const bh = blines.length * 19 + 14;
+    const bx = Math.max(10, Math.min(W - bw - 10, a.x - bw / 2));
+    const by = Math.max(56, a.y - bh - 16);
+    ctx.fillStyle = 'rgba(246,236,212,0.96)';
+    rrect(ctx, bx, by, bw, bh, 11);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(a.x - 7, by + bh - 2);
+    ctx.lineTo(a.x + 7, by + bh - 2);
+    ctx.lineTo(a.x, by + bh + 11);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#8a6a2e';
+    ctx.lineWidth = 1.6;
+    rrect(ctx, bx, by, bw, bh, 11);
+    ctx.stroke();
+    ctx.fillStyle = '#33231a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    blines.forEach((line, i) => ctx.fillText(line, bx + bw / 2, by + 17 + i * 19));
+  }
+  // labels, nearest first, lifted clear of one another so a dense
+  // cover still reads cleanly
+  const placed = [];
+  for (const h of labelled.slice(0, forcedLabels ? 7 : 5)) {
+    const text = state.selected ? `${ITEMS[state.selected].name} → ${h.label}` : h.label;
+    ctx.font = `600 17px ${SERIF}`;
+    const w = ctx.measureText(text).width + 26;
+    let lx = Math.max(8, Math.min(W - w - 8, h.x + h.w / 2 - w / 2));
+    let ly = Math.max(52, h.y - 34);
+    for (const p of placed) {
+      if (lx < p.x + p.w + 6 && lx + w + 6 > p.x && Math.abs(ly - p.y) < 32) {
+        ly = Math.max(52, p.y - 34);
+      }
+    }
+    placed.push({ x: lx, y: ly, w });
+    drawLabel(lx + w / 2, ly, text);
   }
   drawHud(t);
 }
@@ -629,8 +724,13 @@ fitStage();
 
 if (!shotName) {
   state.dialogue = {
-    speaker: 'Mira',
-    text: 'Low tide. The observatory is mine to read — if the dome lets me in. Click to walk; click things that glitter.',
+    speaker: 'Nara, the tide-wright',
+    partner: 'Mira',
+    text: '“Low tide, Mira. The dome’s yours to read — my iron will get us in.” “Then let’s begin, Nara. Click to walk; click things that glitter.”',
+    bubbles: [
+      { who: 'nara', text: 'Low tide, Mira. Let’s begin.' },
+      { who: 'mira', text: 'Together, Nara.' },
+    ],
     choices: null,
   };
 }
